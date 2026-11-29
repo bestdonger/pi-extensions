@@ -1,5 +1,5 @@
 import { getMarkdownTheme, type Theme } from "@earendil-works/pi-coding-agent";
-import { Editor, type EditorTheme, type TUI } from "@earendil-works/pi-tui";
+import { type Component, Editor, type EditorTheme, type TUI } from "@earendil-works/pi-tui";
 import type { QuestionData } from "../tool/types.ts";
 import {
 	type BoundGlobalBinding,
@@ -61,7 +61,7 @@ export interface QuestionnaireBuilt {
 	adapter: QuestionnairePropsAdapter;
 	notesInput: Editor;
 	inlineInput: Editor;
-	render: (width: number) => readonly string[];
+	render: Component["render"];
 	invalidate: () => void;
 }
 

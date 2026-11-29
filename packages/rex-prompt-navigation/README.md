@@ -33,7 +33,7 @@ PI_REX_PROMPTS=0 pi --tui-mode regular
 
 ## 目标和边界
 
-- 使用 `REX_BLOCK` 识别直连 Rex TUI，兼容只提供该变量的新版 Rex。tmux/screen、其他终端、RPC/print 均跳过增强。
+- 直连 Rex 使用 `TERM_PROGRAM=rex` 和 `REX_BLOCK` 识别。旧版环境未提供 `TERM_PROGRAM` 时，使用 `REX_SESSION` 和 `REX_BLOCK`。tmux、screen、其他终端、RPC 和 print 跳过增强。
 - 只恢复真实 `UserMessageComponent` 的标记，包含恢复历史、分支切换和新消息；不把助手消息、工具结果、编辑器草稿变成目标。
 - “历史”是 Pi 实际显示的消息，不是已被压缩/从当前分支移除的内容，也不能突破终端自身的 scrollback 限额。
 - fullscreen 使用 Pi 自己的导航，本插件不增强。运行时切换渲染器会禁用增强并提示；回到 regular 后使用 `/rex-prompts on` 或 `/reload`。
@@ -70,7 +70,7 @@ bun test
 
 测试使用 Bun 和本机 Pi peer 模块；`node_modules/@earendil-works/*` 仅链接宿主，不安装/打包第二份 Pi。宿主路径或版本不同时重新准备开发依赖；参见仓库开发指南。
 
-本机结果：**35 项测试通过，0 失败（5 个文件）**；各测试文件分别独立运行也全部通过。安全测试显式初始化主题，不依赖集成测试的执行顺序。源码通过 TypeScript 7.0.2 strict 类型检查（`tsc --noEmit`，项目包含 `tsconfig.json`）。`npm run typecheck` 需要开发环境中已有 TypeScript CLI；不要为了测试安装第二份 Pi 宿主。
+本机结果为 **36 项测试通过（5 个文件）**。安全测试显式初始化主题，不依赖集成测试的执行顺序。源码通过 TypeScript 7.0.2 strict 类型检查（`tsc --noEmit`，项目包含 `tsconfig.json`）。`npm run typecheck` 需要开发环境中已有 TypeScript CLI；不要为了测试安装第二份 Pi 宿主。
 
 自动化覆盖：
 
@@ -79,7 +79,7 @@ bun test
 - `working/blocked/idle` 精确重放，`done/error` 三条用户消息重复重绘不补发任何状态；不支持/clear 状态不伪造；真实 InteractiveMode 的工作和对话框状态。
 - 与 Activity Summary 共存、overlay 可见布局、命令开关、渲染器切换、异常清理、冻结节点、实际接口不兼容拒绝和重复挂载保护。
 - `compatibility.test.ts` 在隔离进程中仅替换宿主版本字符串（1.4.0 / 1.5.0 / 1.5.1 / 1.6.0 / 2.0.0 / 99.0.0），保留真实当前宿主的类和接口，验证不再按版本号阻止启用、标记输出和卸载；实际渲染器不兼容时仍回退。另检查所有 workspace 的 Pi peers 无版本限制。这不等于实测了这些版本各自的实现。
-- 其他终端、fullscreen 和紧急禁用的负对照。
+- 其他终端继承 `REX_BLOCK`、fullscreen 和紧急禁用的负对照。
 
 真实 Rex 离线 CLI 测试使用 `test/rex-fixture.ts`（非插件入口）：确认编译打包的 Pi 能加载扩展，写出用户标记，server 仍能查询到 `working` 和 `done`，并能 `/reload`。
 

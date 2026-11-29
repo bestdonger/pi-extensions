@@ -151,7 +151,7 @@ export class Projection implements Component {
     }
     return cached.view;
   }
-  render(width: number): readonly string[] {
+  render(width: number): ReturnType<Component['render']> {
     if (this.disposed) return this.source.render(width);
     if (!this.supported()) { this.fail(); return this.source.render(width); }
     const state = this.state();

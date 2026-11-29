@@ -25,11 +25,12 @@ class Terminal extends ProcessTerminal {
     if (data.includes('\x1b[c')) queueMicrotask(() => this.input?.('\x1b[?1;2c'));
   }
 }
-async function scenario({ enabled = true, mode = 'regular', withActivity = false, rex = true, disabled = false }:
-  { enabled?: boolean; mode?: 'regular' | 'fullscreen'; withActivity?: boolean; rex?: boolean; disabled?: boolean } = {}) {
+async function scenario({ enabled = true, mode = 'regular', withActivity = false, rex = true, terminalProgram = 'rex', disabled = false }:
+  { enabled?: boolean; mode?: 'regular' | 'fullscreen'; withActivity?: boolean; rex?: boolean; terminalProgram?: string; disabled?: boolean } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'pi-rex-prompts-test-'));
-  const envKeys = ['REX_SESSION', 'REX_BLOCK', 'TMUX', 'STY', 'PI_REX_PROMPTS'];
+  const envKeys = ['TERM_PROGRAM', 'REX_SESSION', 'REX_BLOCK', 'TMUX', 'STY', 'PI_REX_PROMPTS'];
   const saved = Object.fromEntries(envKeys.map(k => [k, process.env[k]]));
+  process.env.TERM_PROGRAM = terminalProgram;
   delete process.env.TMUX; delete process.env.STY; delete process.env.PI_REX_PROMPTS;
   if (disabled) process.env.PI_REX_PROMPTS = '0';
   delete process.env.REX_SESSION;
@@ -179,7 +180,7 @@ test('real runtime mode replacement disables safely; returning to regular suppor
   } finally { await s.close(); }
 }, 30000);
 
-for (const options of [{ enabled: false }, { rex: false }, { disabled: true }, { mode: 'fullscreen' as const }])
+for (const options of [{ enabled: false }, { rex: false }, { terminalProgram: 'WezTerm' }, { disabled: true }, { mode: 'fullscreen' as const }])
   test(`negative control: no native OSC markers with ${JSON.stringify(options)}`, async () => {
     const s = await scenario(options);
     try {

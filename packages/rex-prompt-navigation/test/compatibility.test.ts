@@ -17,7 +17,7 @@ for (const version of ['1.4.0', '1.5.0', '1.5.1', '1.6.0', '2.0.0', '99.0.0']) t
     const { default: extension } = await import(${JSON.stringify(entry)});
     host.initTheme('dark', false);
     process.env.REX_SESSION = 'version-fixture'; process.env.REX_BLOCK = 'version-fixture';
-    delete process.env.TMUX; delete process.env.STY; delete process.env.PI_REX_PROMPTS;
+    delete process.env.TERM_PROGRAM; delete process.env.TMUX; delete process.env.STY; delete process.env.PI_REX_PROMPTS;
     class Terminal extends ProcessTerminal {
       output = '';
       get columns() { return 80; } get rows() { return 20; }

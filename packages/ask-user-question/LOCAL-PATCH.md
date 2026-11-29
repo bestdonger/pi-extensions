@@ -84,11 +84,11 @@ The visible dialog alone controls Pi's root blocked state.
   and preview questions. Short editor blocks still stay visible as a whole; notes
   keep priority while their editor is open.
 
-## 5. Pi 1.6.1 render contract
+## 5. Pi render contract
 
-Questionnaire layout helpers and the session component accept and return readonly
-render lines. The dialog copies the host's cached lines when it adds padding or
-builds a scrolling window.
+The questionnaire follows the return type of the host's `Component.render`.
+The dialog copies the host's cached lines when it adds padding or builds a
+scrolling window.
 
 ## Validation
 

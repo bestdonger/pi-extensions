@@ -44,9 +44,10 @@ export function unwrapTui(reference: object): Host {
   return host as Host;
 }
 export function isRex(env: Record<string, string | undefined>): boolean {
-  // Rex sets REX_BLOCK for its panes. Multiplexers may intercept the
-  // terminal sequences before they reach Rex.
-  return !!env.REX_BLOCK && !env.TMUX && !env.STY;
+  if (!env.REX_BLOCK || env.TMUX || env.STY) return false;
+  // A child terminal can inherit REX_BLOCK. Honor its terminal identity when
+  // present and use the original pair of Rex variables for older shells.
+  return env.TERM_PROGRAM ? env.TERM_PROGRAM.toLowerCase() === 'rex' : !!env.REX_SESSION;
 }
 function validStatus(value: unknown): value is Status | undefined {
   if (value === undefined) return true;

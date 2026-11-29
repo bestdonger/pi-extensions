@@ -31,10 +31,16 @@ function fixture(lines = [A + 'user one', B + C + 'end', 'assistant', A + 'user 
   return { tui, host, terminal, lines, frames };
 }
 test('only direct Rex pane contexts are eligible', () => {
-  expect(isRex({ REX_BLOCK: 'b' })).toBe(true);
+  expect(isRex({ TERM_PROGRAM: 'rex', REX_BLOCK: 'b' })).toBe(true);
+  expect(isRex({ TERM_PROGRAM: 'Rex', REX_BLOCK: 'b' })).toBe(true);
   expect(isRex({ REX_SESSION: 's', REX_BLOCK: 'b' })).toBe(true);
-  for (const env of [{}, { TERM_PROGRAM: 'Rex' }, { REX_SESSION: 's' },
-    { REX_BLOCK: 'b', TMUX: 'x' }, { REX_BLOCK: 'b', STY: 'x' }]) expect(isRex(env)).toBe(false);
+  for (const env of [
+    {}, { TERM_PROGRAM: 'rex' }, { REX_SESSION: 's' }, { REX_BLOCK: 'b' },
+    { TERM_PROGRAM: 'WezTerm', REX_BLOCK: 'b' },
+    { TERM_PROGRAM: 'WezTerm', REX_BLOCK: 'b', REX_SESSION: 's' },
+    { TERM_PROGRAM: 'rex', REX_BLOCK: 'b', TMUX: 'x' },
+    { TERM_PROGRAM: 'rex', REX_BLOCK: 'b', STY: 'x' },
+  ]) expect(isRex(env)).toBe(false);
 });
 test('real regular renderer strips native markers; adapter restores them with exact native status', () => {
   const f = fixture();

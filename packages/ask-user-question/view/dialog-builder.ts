@@ -36,9 +36,10 @@ export {
  * tiny terminal still reaches its options.
  */
 const MIN_SCROLL_ROWS_WITH_PINNED_HEADING = 3;
+type RenderLines = ReturnType<Component["render"]>;
 
 /** No-overflow path: append the residual spacer rows after the footer. */
-function renderFitsTerminal(natural: readonly string[], spacerRows: number): readonly string[] {
+function renderFitsTerminal(natural: RenderLines, spacerRows: number): RenderLines {
 	return spacerRows > 0 ? [...natural, ...Array<string>(spacerRows).fill("")] : natural;
 }
 
@@ -143,7 +144,7 @@ export class DialogView implements StatefulView<DialogProps> {
 	// `notesInput`). DialogView has no cached layout of its own.
 	invalidate(): void {}
 
-	render(width: number): readonly string[] {
+	render(width: number): RenderLines {
 		const state = this.liveProps.state;
 		const onSubmit = this.config.isMulti && state.currentTab === this.config.questions.length;
 		const strategy = onSubmit && this.submitStrategy ? this.submitStrategy : this.questionStrategy;

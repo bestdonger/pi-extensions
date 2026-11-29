@@ -1,5 +1,5 @@
 import type { Theme } from "@earendil-works/pi-coding-agent";
-import { type Editor, type OverlayHandle, type TUI, truncateToWidth } from "@earendil-works/pi-tui";
+import { type Component, type Editor, type OverlayHandle, type TUI, truncateToWidth } from "@earendil-works/pi-tui";
 import { COLLAPSE_KEY_OFF, formatKeySpecForDisplay } from "../config.ts";
 import type { QuestionData, QuestionnaireResult, QuestionParams } from "../tool/types.ts";
 import type { WrappingSelectItem } from "../view/components/wrapping-select.ts";
@@ -37,7 +37,7 @@ export interface QuestionnaireSessionConfig {
 }
 
 export interface QuestionnaireSessionComponent {
-	render(width: number): readonly string[];
+	render: Component["render"];
 	invalidate(): void;
 	handleInput(data: string): void;
 }
