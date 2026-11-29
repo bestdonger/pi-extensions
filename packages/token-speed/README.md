@@ -34,7 +34,7 @@ pi install /absolute/path/pi-extensions/packages/token-speed
 
 执行 `/reload` 后生效。不要同时从根包和本地路径加载此插件；根包已启用时无需再单独安装。本地包与 GitHub 根包共存时，在根包的资源过滤中加入 `!packages/token-speed/src/index.ts`。
 
-无额外运行依赖，复用宿主 peer 模块。当前验证基线为 **Pi 1.5.1 / Node.js 26**；使用原生 `setStatus`，不区分 regular/fullscreen 布局。自定义 footer 若不渲染 extension statuses，则不会显示此状态。
+无额外运行依赖，复用宿主 peer 模块。当前验证基线为 **Pi 1.6.1 / Node.js 26**；使用原生 `setStatus`，不区分 regular/fullscreen 布局。自定义 footer 若不渲染 extension statuses，则不会显示此状态。
 
 ## 测试
 

@@ -24,7 +24,7 @@ interface Terminal {
 export interface Host {
   mode: string;
   terminal: Terminal;
-  render(width: number): string[];
+  render(width: number): readonly string[];
   doRender(): void;
   requestRender(force?: boolean): void;
   [OWNER]?: Bridge;

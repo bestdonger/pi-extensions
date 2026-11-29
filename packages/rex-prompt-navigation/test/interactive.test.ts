@@ -67,7 +67,8 @@ async function scenario({ enabled = true, mode = 'regular', withActivity = false
     },
   });
   const settingsManager = SettingsManager.inMemory({ tuiMode: mode, theme: 'dark', quietStartup: true,
-    showCacheMissNotices: false, compaction: { enabled: false }, packages: [] });
+    notices: { cacheMisses: false, cacheWarming: false, compactionCosts: false, reasoningDrops: false },
+    compaction: { enabled: false }, packages: [] });
   const capture = (pi: any) => {
     pi.on('session_start', (_: any, context: any) => {
       ctx = context;

@@ -18,7 +18,7 @@ class Terminal {
   hideCursor() {} showCursor() {} moveBy() {} clearLine() {} clearFromCursor() {} clearScreen() {} setTitle() {}
 }
 class QuietTui extends TuiMainScreen { requestRender() {} }
-class QuietAltScreen extends TuiAltScreen { requestRender() {} }
+class QuietAltScreen extends TuiAltScreen { requestViewRender() {} }
 function fixture(mode: 'regular' | 'fullscreen' = 'regular') {
   const terminal = new Terminal(), tui = mode === 'regular' ? new QuietTui(terminal as any)
     : new QuietAltScreen(terminal as any, false, undefined, { copyOnSelect: false }), state = new ActivityState();
@@ -33,6 +33,7 @@ function fixture(mode: 'regular' | 'fullscreen' = 'regular') {
       expanded = value;
       // Mirrors the native host action; the projection itself must not call setters.
       for (const child of source.children) if (child instanceof ToolExecutionComponent) child.setExpanded(value);
+      tui.requestRender();
     },
     setTheme(name: string) { theme = getThemeByName(name)!; document.invalidate(); },
     assistant(m: any, id = 'a', transformers: any[] = []) {
@@ -267,19 +268,26 @@ function pngFixture(): string {
 }
 
 for (const mode of ['regular', 'fullscreen'] as const) for (const protocol of ['kitty', 'iterm2'] as const)
-test(`native ${protocol} Image → ToolExecution → projection → ${mode} terminal preserves graphics and folds safely`, () => {
+test(`native ${protocol} Image → ToolExecution → projection → ${mode} terminal follows host graphics capabilities`, () => {
   const capabilities = getCapabilities(), cells = getCellDimensions(), f = fixture(mode);
   try {
-    if (mode === 'fullscreen') f.tui.start();
+    // Fullscreen selects its image protocol at terminal startup.
     setCapabilities({ images: protocol, trueColor: true, hyperlinks: true }); setCellDimensions({ widthPx: 8, heightPx: 16 });
+    if (mode === 'fullscreen') f.tui.start();
     f.assistant(message([call()])); const native = f.tool();
     native.updateResult({ content: [{ type: 'image', data: pngFixture(), mimeType: 'image/png' }], isError: false });
     f.state.settle(false); f.setExpanded(true);
     const prefix = protocol === 'kitty' ? '\x1b_G' : '\x1b]1337;File=';
-    const nativeRows = native.render(90), nativeImage = nativeRows.find(row => row.includes(prefix))!;
+    const nativeRows = native.render(90), nativeImage = nativeRows.find(row => row.includes(prefix));
+    if (mode === 'fullscreen' && protocol === 'iterm2') {
+      expect(nativeImage).toBeUndefined();
+      expect(f.render().some(row => row.includes(prefix))).toBe(false);
+      (f.tui as any).doRender(); expect(f.terminal.output).not.toContain(prefix);
+      return;
+    }
     expect(nativeImage).toBeDefined(); expect(f.render().find(row => row.includes(prefix))).toBe(nativeImage);
     expect(nativeRows.filter(row => row === '').length).toBeGreaterThan(1);
-    if (protocol === 'kitty') expect(nativeImage.match(/\x1b_G/g)!.length).toBeGreaterThan(1);
+    if (protocol === 'kitty') expect(nativeImage!.match(/\x1b_G/g)!.length).toBeGreaterThan(1);
     (f.tui as any).doRender(); expect(f.terminal.output).toContain(prefix);
     expect(mode === 'regular' ? (f.tui as any).previousViewportTop : (f.tui as TuiAltScreen).viewportTop).toBeGreaterThan(0);
     f.terminal.output = ''; f.setExpanded(false); (f.tui as any).doRender();

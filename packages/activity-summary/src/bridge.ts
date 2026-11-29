@@ -31,7 +31,7 @@ function activityLabel(root: any, seen = new Set<object>()): string | undefined 
 }
 interface BlockView { view: AssistantMessageComponent; metadata: unknown[]; text?: string; streaming?: boolean; }
 interface Section { group: Group; body: Component[]; }
-type Part = Section | { lines: string[]; component?: Component };
+type Part = Section | { lines: readonly string[]; component?: Component };
 type MouseTarget = { top: number; height: number } & ({ group: Group } | { component: Component; group?: Group });
 interface Expansion {
   isExpanded(): boolean;
@@ -151,7 +151,7 @@ export class Projection implements Component {
     }
     return cached.view;
   }
-  render(width: number): string[] {
+  render(width: number): readonly string[] {
     if (this.disposed) return this.source.render(width);
     if (!this.supported()) { this.fail(); return this.source.render(width); }
     const state = this.state();
@@ -200,7 +200,7 @@ export class Projection implements Component {
     const placedTools = new Set<Component>();
     const parts: Part[] = [];
     const sections = new Map<Group, Section>();
-    const append = (lines: string[], component?: Component) => parts.push({ lines, component });
+    const append = (lines: readonly string[], component?: Component) => parts.push({ lines, component });
     const collect = (g: Group, body?: Component) => {
       let section = sections.get(g);
       if (!section) { section = { group: g, body: [] }; sections.set(g, section); parts.push(section); }

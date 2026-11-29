@@ -61,7 +61,7 @@ Pi 的用户和助手组件都会生成 `OSC 133;A/B/C`，regular 渲染器会�
 
 ## 验证
 
-本次自动化回归宿主为 **Pi 1.5.1**。早期真实 Rex 协议验证使用 Pi 1.5.0、Rex Beta 0.1.0 (1829)、Rex server `0.0.1793741575-g1b6654`；这些是验证环境，不是支持版本限制。
+本次自动化回归宿主为 **Pi 1.6.1**。早期真实 Rex 协议验证使用 Pi 1.5.0、Rex Beta 0.1.0 (1829)、Rex server `0.0.1793741575-g1b6654`。
 
 ```sh
 cd packages/rex-prompt-navigation

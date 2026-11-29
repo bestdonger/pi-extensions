@@ -26,28 +26,25 @@ pi-extensions/
 
 ## 环境与依赖
 
-Activity Summary 面向新版 Pi，**不设置版本白名单或上限**，宿主 peers 声明为 `*`；本次实际回归基线为 **Pi 1.5.1 regular/fullscreen**。兼容性按实际布局判断，不需随宿主版本号升级改代码。Rex Prompt Navigation 同样不按版本号限制，本次回归基线为 Pi 1.5.1 regular。需要 Node.js（支持直接执行 TypeScript 的版本）和 Bun。GitHub 安装会自动准备依赖；本地开发在根目录运行 `npm install --legacy-peer-deps --ignore-scripts`，使用已提交的锁文件，不自动安装宿主 peers。Activity Summary 和 Rex Prompt Navigation 没有额外运行依赖。
+五个扩展的当前回归基线为 **Pi 1.6.1**。Activity Summary 验证了 regular 和 fullscreen，Rex Prompt Navigation 验证了 regular。两者根据实际布局判断兼容性，宿主 peers 声明为 `*`。需要支持直接执行 TypeScript 的 Node.js 和 Bun。GitHub 安装会自动准备依赖。本地开发在根目录运行 `npm install --legacy-peer-deps --ignore-scripts`，使用已提交的锁文件。
 
-Pi 的宿主模块通过 peer dependencies 提供，不要给插件打包另一份宿主。测试时 Activity Summary 需要能直接解析宿主模块。本机采用软链接：
+Pi 的宿主模块通过 peer dependencies 提供。Activity Summary 和 Rex Prompt Navigation 的 Bun 测试直接解析宿主模块，从仓库根目录链接当前 Pi 安装即可共用。
 
 ```sh
 # 在仓库根目录执行。非 npm 全局安装请自行指定实际 Pi 路径。
 export PI_PACKAGE_ROOT="$(npm root -g)/@earendil-works/pi-coding-agent"
 test -f "$PI_PACKAGE_ROOT/package.json" || exit 1
 
-mkdir -p packages/activity-summary/node_modules/@earendil-works
-mkdir -p packages/activity-summary/node_modules/@types
+mkdir -p node_modules/@earendil-works node_modules/@types
 
-ln -s "$PI_PACKAGE_ROOT" \
-  packages/activity-summary/node_modules/@earendil-works/pi-coding-agent
+ln -s "$PI_PACKAGE_ROOT" node_modules/@earendil-works/pi-coding-agent
 
 for package in pi-ai pi-tui pi-agent-core; do
   ln -s "$PI_PACKAGE_ROOT/node_modules/@earendil-works/$package" \
-    "packages/activity-summary/node_modules/@earendil-works/$package"
+    "node_modules/@earendil-works/$package"
 done
 
-ln -s "$PI_PACKAGE_ROOT/node_modules/@types/node" \
-  packages/activity-summary/node_modules/@types/node
+ln -s "$PI_PACKAGE_ROOT/node_modules/@types/node" node_modules/@types/node
 ```
 
 这些链接只需创建一次；目标已存在时先确认内容，不要强制覆盖。若宿主没有包含某个模块，请先检查实际安装布局。
@@ -67,9 +64,9 @@ Ask 集成测试读取 `PI_PACKAGE_ROOT`，默认是 Homebrew 的 Pi 路径。Ac
 
 测试使用示例消息、虚拟工具和内存 provider，不调用真实模型。自动化组件测试不替代终端、通知及快捷键的人工验收。
 
-Fast Mode 无额外运行依赖，单元测试直接使用 Node.js，不调用模型 API。已在 Pi 1.5.1 验证；支持 OpenAI Responses、Codex Responses 和 Chat Completions 的 GPT 请求。
+Fast Mode 无额外运行依赖，单元测试直接使用 Node.js，覆盖 OpenAI Responses、Codex Responses 和 Chat Completions 的 GPT 请求。
 
-Token Speed 使用 `message_start/update/end` 观察主会话：以首个非空文本/思考/工具参数 delta 或带名字的工具调用为首 token，使用单调时钟计算到响应结束的耗时。正常结算且输出用量大于 0 的响应写入不参与模型上下文的 `token-speed-sample-v1` custom entry，显示 Σusage.output / ΣdecodeMs；没有刷新 timer，不做内容估算，不计首 token 等待和工具执行。重载或分支切换仅累加 `getBranch()` 中的样本，旧消息不补造首 token 时间；无 UI 也记录计时，不操作界面。测试覆盖累计加权口径、首 token 识别、结果常驻、分支/磁盘恢复、Anthropic 初始用量和原生 footer，基线为 Pi 1.5.1。
+Token Speed 使用 `message_start/update/end` 观察主会话：以首个非空文本/思考/工具参数 delta 或带名字的工具调用为首 token，使用单调时钟计算到响应结束的耗时。正常结算且输出用量大于 0 的响应写入不参与模型上下文的 `token-speed-sample-v1` custom entry，显示 Σusage.output / ΣdecodeMs；没有刷新 timer，不做内容估算，不计首 token 等待和工具执行。重载或分支切换仅累加 `getBranch()` 中的样本，旧消息不补造首 token 时间；无 UI 也记录计时，不操作界面。测试覆盖累计加权口径、首 token 识别、结果常驻、分支/磁盘恢复、Anthropic 初始用量和原生 footer。
 
 ## 生成首页预览
 

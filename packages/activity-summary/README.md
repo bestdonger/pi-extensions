@@ -1,6 +1,6 @@
 # pi-activity-summary
 
-支持 **Pi 的 regular / fullscreen TUI**，默认兼容新版，不按版本号限制加载，无需 `pi-libtui`。本次实测基线为本机 Pi 1.5.1。连续 thinking / tool 活动合并成摘要块；所有助手正文，包括进度说明，仍立即流式显示，并分隔活动段。
+支持 **Pi 的 regular / fullscreen TUI**，默认兼容新版，不按版本号限制加载，无需 `pi-libtui`。本次实测基线为本机 Pi 1.6.1。连续 thinking / tool 活动合并成摘要块；所有助手正文，包括进度说明，仍立即流式显示，并分隔活动段。
 
 ## 摘要格式
 
@@ -46,7 +46,7 @@
 
 使用 Pi 原生标准化鼠标事件，不拦截终端原始输入、不请求鼠标协议。滚轮、正文拖选复制、OSC 8 链接和弹层遮挡由 Pi 处理；摘要上可用 **Shift+拖动** 选择文字。
 
-展开时使用原生思考 Markdown、工具参数及结果；普通回答仍在色块外。原消息内交错的 tool/thinking/prose 保持顺序，工具正文只出现一次。摘要与展开文本共用同一状态背景，保留语法高亮、自定义工具渲染器、链接和原生 padding。Kitty/iTerm 图片协议与占位行原样保留，不把图像协议当文本填色。
+展开时使用原生思考 Markdown、工具参数及结果；普通回答仍在色块外。原消息内交错的 tool/thinking/prose 保持顺序，工具正文只出现一次。摘要与展开文本共用同一状态背景，保留语法高亮、自定义工具渲染器、链接和原生 padding。原生图片协议与占位行原样保留。Pi 1.6.1 在 regular 支持 Kitty 和 iTerm2 图片，在 fullscreen 使用 Kitty 图片协议。
 
 regular 展开正文保护离屏前缀，允许不改变前缀的可见尾部更新；整个正文离屏时复用缓存。长输出在 regular 使用终端滚动历史，在 fullscreen 使用 Pi 原生聊天区滚动和搜索，不另建工具局部滚动区域。未保存的工具截断内容无法恢复。
 
@@ -66,13 +66,13 @@ regular 展开正文保护离屏前缀，允许不改变前缀的可见尾部更
 - 在 assistant 消息产生前发生的中断，若原始历史没有保存证据，简短提示仅存在于当前 UI；重开时不从用户消息臆造中断。
 - 不改原始消息、工具结果、模型上下文或会话导出，不追加摘要记录。工具先执行、声明后到的 fallback 会认领原条目，不重复计数。
 
-Pi 1.5 没有公共 transcript projection 挂载 API；`src/bridge.ts` 隔离了私有 `[header, resources, chat]` 布局访问，regular 额外检查 `previousViewportTop`，fullscreen 额外验证并复用宿主焦点查询和弹层返回目标清理接口。两种模式共用同一个投影，保留原生 fullscreen ScrollView、编辑器和输入 dock。Pi 继续更新原 chat source；不修改原型，不依赖 `pi-libtui`，不拦截 stdout，不接管输入、确认框或 Esc。
+Pi 1.6.1 没有公共 transcript projection 挂载 API；`src/bridge.ts` 隔离了私有 `[header, resources, chat]` 布局访问，regular 额外检查 `previousViewportTop`，fullscreen 额外验证并复用宿主焦点查询和弹层返回目标清理接口。两种模式共用同一个投影，保留原生 fullscreen ScrollView、编辑器和输入 dock。Pi 继续更新原 chat source；不修改原型，不依赖 `pi-libtui`，不拦截 stdout，不接管输入、确认框或 Esc。
 
 正文与思考显示副本保留主题、padding、Markdown transformers、messageId 和 timestamp，未变文本不重复运行 transformers。工具直接复用原生组件；fullscreen 单块展开时为每个工具同步一次 UI 标志，后续点击原生结果区域仍可独立折叠，不被每帧重绘覆盖。收起分组、切换模式、全局切换和卸载时恢复宿主状态，不改原始消息或结果。原生工具／自定义组件的鼠标事件保留坐标和 capture/focus 目标；正文获得焦点后被隐藏时恢复之前的焦点，不影响其他仍可见正文的输入。`src/surface.ts` 只负责背景统一和图像保护。
 
 **兼容策略：面向新版，不设置版本白名单或版本上限。** 不读取 Pi 的 `VERSION`，宿主 peer dependencies 使用 `*`；升级后只要实际布局和接口保持兼容，插件继续工作，不需要为每个版本改代码。
 
-非 TUI 静默不介入；只有实际布局／渲染结构不兼容时才提示一次并恢复原生显示。私有布局访问集中在 `src/bridge.ts`，若上游确实改变结构，在这里适配。Pi 1.5.1 是本次实际回归环境，不是支持范围的上限。
+非 TUI 静默不介入；只有实际布局／渲染结构不兼容时才提示一次并恢复原生显示。私有布局访问集中在 `src/bridge.ts`，若上游确实改变结构，在这里适配。
 
 ## 安装与加载
 
@@ -94,13 +94,13 @@ bun test
 bun run typecheck
 ```
 
-本次在 **Pi 1.5.1** 验证：**163 项测试通过，0 失败（13 个文件）；类型检查通过。**
+本次在 **Pi 1.6.1** 验证：**163 项测试通过，0 失败（13 个文件）；类型检查通过。**
 
 - `compatibility.test.ts`：隔离进程中模拟宿主版本 1.5.2 / 2.0.0 / 99.0.0，保留真实接口，验证两种模式不被版本号阻止；实际布局不兼容时仍正常回退，并检查 peer 声明无版本上限。这不等于已测试这些未来版本的实际实现。
 - `summary.test.ts` / `source.test.ts`：精简格式、单复数、原始历史重建、旧记录忽略、工具结果、重试与中断、重复 ID、声明补到、fallback 分组和顺序。
 - `activity.test.ts` / `regression.test.ts` / `rendering.test.ts`：分组、节流、冻结、最终补刷、原生正文、分支隔离、明暗主题和 Unicode 列宽。
 - `padding.test.ts`：三行无水平内边距布局、外部空行、每列背景、独立布局 fixture 和离屏几何。
-- `expansion.test.ts`：原生正文、自定义语义标题、交错顺序、两种模式下 Kitty/iTerm 图像输出与折叠清理、可见尾部更新、正文缓存和手动刷新。
+- `expansion.test.ts`：原生正文、自定义语义标题、交错顺序、两种模式下的原生图片能力与折叠清理、可见尾部更新、正文缓存和手动刷新。
 - `fullscreen.test.ts`：三行布局、窄屏与明暗主题、单块／全局展开优先级、流式新工具、状态恢复、迟到结果节流和跨组唤醒、resize、鼠标坐标及 capture/focus 转发、隐藏正文的焦点归还、延后请求焦点、跨组／编辑器替换后的返回链及弹层焦点恢复、原生结果独立折叠、滚轮／修饰键及异常布局。
 - `interactive.test.ts` / `session.test.ts`：真实 InteractiveMode + AgentSession + 内存 fake provider；公共交互用例同时覆盖 regular/fullscreen，并验证原生鼠标点击、文字选择、滚轮、模态遮挡、模式切换、真实 Ask 问卷联用，以及流式正文、阻止／嵌套调用、排队 follow-up、截断和显式续写、跨批次重复 ID 的结果归属、真实 Ctrl+O、焦点、reload/resume，以及**零统计记录写入、实时与历史状态一致**。
 

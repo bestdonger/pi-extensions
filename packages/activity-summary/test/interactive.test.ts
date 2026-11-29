@@ -51,7 +51,9 @@ async function createScenario(responses: any[], retry: boolean, continuation: 'n
       return stream;
     },
   });
-  const settingsManager = SettingsManager.inMemory({ tuiMode, fullscreenCopyOnSelect: false, theme: 'dark', quietStartup: true, showCacheMissNotices: false, hideThinkingBlock: true, compaction: { enabled: false }, retry: { enabled: retry, maxRetries: 1, baseDelayMs: 1 }, packages: [] });
+  const settingsManager = SettingsManager.inMemory({ tuiMode, fullscreenCopyOnSelect: false, theme: 'dark', quietStartup: true,
+    notices: { cacheMisses: false, cacheWarming: false, compactionCosts: false, reasoningDrops: false },
+    hideThinkingBlock: true, compaction: { enabled: false }, retry: { enabled: retry, maxRetries: 1, baseDelayMs: 1 }, packages: [] });
   const resourceLoader = new DefaultResourceLoader({ cwd: root, agentDir: root, settingsManager,
     additionalExtensionPaths: withAsk ? [fileURLToPath(new URL('../../ask-user-question/index.ts', import.meta.url))] : [], noExtensions: true, noSkills: true, noThemes: true, noContextFiles: true, noPromptTemplates: true, extensionFactories: [extension, (pi: any) => {
     let continued = false;

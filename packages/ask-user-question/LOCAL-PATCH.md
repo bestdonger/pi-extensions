@@ -14,7 +14,7 @@ The old `~/.pi/agent/local-packages/rpiv-ask-user-question` directory is retaine
 only as a migration backup; make future changes in this repository.
 
 Normal installation uses `pi install git:github.com/bestdonger/pi-extensions`.
-The root workspace manifest declares all three extension entries and installs
+The root workspace manifest declares the extension entries and installs
 `@juicesharp/rpiv-config` pinned to 2.15.0 using the committed lockfile. Host modules
 remain peers. Remove old local package declarations before switching sources.
 Use `pi update git:github.com/bestdonger/pi-extensions` to update the managed copy;
@@ -84,9 +84,15 @@ The visible dialog alone controls Pi's root blocked state.
   and preview questions. Short editor blocks still stay visible as a whole; notes
   keep priority while their editor is open.
 
+## 5. Pi 1.6.1 render contract
+
+Questionnaire layout helpers and the session component accept and return readonly
+render lines. The dialog copies the host's cached lines when it adds padding or
+builds a scrolling window.
+
 ## Validation
 
-`npm test` runs 32 passing tests as of this patch:
+`npm test` runs 32 passing tests on Pi 1.6.1:
 - FIFO/concurrency, queued/active/pre-load cancellation, shutdown and failure cleanup;
 - capturing-overlay wait/dismiss/cancel and noncapturing HUD compatibility;
 - installed Pi loader, real QuestionnaireSession rendering/keyboard input,
