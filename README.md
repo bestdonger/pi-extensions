@@ -57,7 +57,7 @@
 
 ### GPT Fast Mode
 
-用 `/fast` 快速切换 GPT 的优先处理档位，状态栏显示 `fast:on` / `fast:off`；不改变思考等级。支持 OpenAI API、Codex 协议和兼容网关，开关保存为全局配置，跨项目、会话及重启沿用，未配置时默认关闭。已验证 **Pi 1.6.1**。
+用 `/fast` 快速切换 GPT 的优先处理档位，状态栏显示 `fast:on` / `fast:off`；不改变思考等级。支持 OpenAI API、Codex 协议和兼容网关，开关保存为全局配置，跨项目、会话及重启沿用，未配置时默认关闭。已验证 **Pi 1.6.1 和 1.7.0**。
 
 Priority 可能消耗更多费用或额度，是否生效由上游决定。
 
@@ -72,7 +72,7 @@ Priority 可能消耗更多费用或额度，是否生效由上游决定。
 ## 快速开始
 
 > [!IMPORTANT]
-> 从 GitHub 安装，尚未发布 npm 包。五个扩展已在 **Pi 1.6.1** 回归验证。Activity Summary 支持 regular/fullscreen TUI，Rex Prompt Navigation 支持 regular TUI。两者根据宿主接口判断兼容性。
+> 从 GitHub 安装，尚未发布 npm 包。五个扩展已在 **Pi 1.6.1 和 1.7.0** 回归验证。Activity Summary 支持 regular/fullscreen TUI，Rex Prompt Navigation 支持 regular TUI。两者根据宿主接口判断兼容性。
 
 ```sh
 pi install git:github.com/bestdonger/pi-extensions

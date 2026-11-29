@@ -26,7 +26,7 @@ pi-extensions/
 
 ## 环境与依赖
 
-五个扩展的当前回归基线为 **Pi 1.6.1**。Activity Summary 验证了 regular 和 fullscreen，Rex Prompt Navigation 验证了 regular。两者根据实际布局判断兼容性，宿主 peers 声明为 `*`。需要支持直接执行 TypeScript 的 Node.js 和 Bun。GitHub 安装会自动准备依赖。本地开发在根目录运行 `npm install --legacy-peer-deps --ignore-scripts`，使用已提交的锁文件。
+五个扩展的当前回归基线为 **Pi 1.6.1 和 1.7.0**。Activity Summary 验证了 regular 和 fullscreen，Rex Prompt Navigation 验证了 regular。两者根据实际布局判断兼容性，宿主 peers 声明为 `*`。需要支持直接执行 TypeScript 的 Node.js 和 Bun。GitHub 安装会自动准备依赖。本地开发在根目录运行 `npm install --legacy-peer-deps --ignore-scripts`，使用已提交的锁文件。
 
 Pi 的宿主模块通过 peer dependencies 提供。Activity Summary 和 Rex Prompt Navigation 的 Bun 测试直接解析宿主模块，从仓库根目录链接当前 Pi 安装即可共用。
 

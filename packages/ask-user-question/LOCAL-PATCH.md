@@ -92,7 +92,7 @@ builds a scrolling window.
 
 ## Validation
 
-`npm test` runs 32 passing tests on Pi 1.6.1:
+`npm test` runs 32 passing tests on Pi 1.6.1 and 1.7.0:
 - FIFO/concurrency, queued/active/pre-load cancellation, shutdown and failure cleanup;
 - capturing-overlay wait/dismiss/cancel and noncapturing HUD compatibility;
 - installed Pi loader, real QuestionnaireSession rendering/keyboard input,

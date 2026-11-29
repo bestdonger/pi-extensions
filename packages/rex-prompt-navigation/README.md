@@ -61,7 +61,7 @@ Pi 的用户和助手组件都会生成 `OSC 133;A/B/C`，regular 渲染器会�
 
 ## 验证
 
-本次自动化回归宿主为 **Pi 1.6.1**。早期真实 Rex 协议验证使用 Pi 1.5.0、Rex Beta 0.1.0 (1829)、Rex server `0.0.1793741575-g1b6654`。
+自动化回归覆盖 **Pi 1.6.1 和 1.7.0**。在 Rex 0.1.0-preview.25 的实际 block 上，使用 Pi 1.6.1 恢复离线测试会话，确认导航已启用并写出两个 prompt 标记。早期真实 Rex 协议验证使用 Pi 1.5.0、Rex Beta 0.1.0 (1829)、Rex server `0.0.1793741575-g1b6654`。
 
 ```sh
 cd packages/rex-prompt-navigation
