@@ -33,7 +33,7 @@ PI_REX_PROMPTS=0 pi --tui-mode regular
 
 ## 目标和边界
 
-- 只在存在 `REX_SESSION`、`REX_BLOCK` 的直连 Rex TUI 中启用；tmux/screen、其他终端、RPC/print 不启用。
+- 使用 `REX_BLOCK` 识别直连 Rex TUI，兼容只提供该变量的新版 Rex。tmux/screen、其他终端、RPC/print 均跳过增强。
 - 只恢复真实 `UserMessageComponent` 的标记，包含恢复历史、分支切换和新消息；不把助手消息、工具结果、编辑器草稿变成目标。
 - “历史”是 Pi 实际显示的消息，不是已被压缩/从当前分支移除的内容，也不能突破终端自身的 scrollback 限额。
 - fullscreen 使用 Pi 自己的导航，本插件不增强。运行时切换渲染器会禁用增强并提示；回到 regular 后使用 `/rex-prompts on` 或 `/reload`。

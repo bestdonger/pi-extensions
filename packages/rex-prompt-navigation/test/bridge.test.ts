@@ -31,9 +31,10 @@ function fixture(lines = [A + 'user one', B + C + 'end', 'assistant', A + 'user 
   return { tui, host, terminal, lines, frames };
 }
 test('only direct Rex pane contexts are eligible', () => {
+  expect(isRex({ REX_BLOCK: 'b' })).toBe(true);
   expect(isRex({ REX_SESSION: 's', REX_BLOCK: 'b' })).toBe(true);
   for (const env of [{}, { TERM_PROGRAM: 'Rex' }, { REX_SESSION: 's' },
-    { REX_SESSION: 's', REX_BLOCK: 'b', TMUX: 'x' }, { REX_SESSION: 's', REX_BLOCK: 'b', STY: 'x' }]) expect(isRex(env)).toBe(false);
+    { REX_BLOCK: 'b', TMUX: 'x' }, { REX_BLOCK: 'b', STY: 'x' }]) expect(isRex(env)).toBe(false);
 });
 test('real regular renderer strips native markers; adapter restores them with exact native status', () => {
   const f = fixture();

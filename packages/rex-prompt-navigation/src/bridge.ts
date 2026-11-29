@@ -44,9 +44,9 @@ export function unwrapTui(reference: object): Host {
   return host as Host;
 }
 export function isRex(env: Record<string, string | undefined>): boolean {
-  // Require the Rex pane context, not just a substring in TERM or inherited PATH.
-  // Multiplexers may not forward OSCs to the intended terminal.
-  return !!env.REX_SESSION && !!env.REX_BLOCK && !env.TMUX && !env.STY;
+  // Rex sets REX_BLOCK for its panes. Multiplexers may intercept the
+  // terminal sequences before they reach Rex.
+  return !!env.REX_BLOCK && !env.TMUX && !env.STY;
 }
 function validStatus(value: unknown): value is Status | undefined {
   if (value === undefined) return true;

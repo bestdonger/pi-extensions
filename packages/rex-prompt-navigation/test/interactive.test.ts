@@ -32,8 +32,9 @@ async function scenario({ enabled = true, mode = 'regular', withActivity = false
   const saved = Object.fromEntries(envKeys.map(k => [k, process.env[k]]));
   delete process.env.TMUX; delete process.env.STY; delete process.env.PI_REX_PROMPTS;
   if (disabled) process.env.PI_REX_PROMPTS = '0';
-  if (rex) { process.env.REX_SESSION = 'fixture'; process.env.REX_BLOCK = 'fixture'; }
-  else { delete process.env.REX_SESSION; delete process.env.REX_BLOCK; }
+  delete process.env.REX_SESSION;
+  if (rex) process.env.REX_BLOCK = 'fixture';
+  else delete process.env.REX_BLOCK;
   let host: any, ctx: any, current: any, calls = 0;
   const terminal = new Terminal();
   Reflect.set(terminal, 'programStatusSupported', true);
