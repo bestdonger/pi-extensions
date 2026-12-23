@@ -57,7 +57,7 @@ Pi 的用户和助手组件都会生成 `OSC 133;A/B/C`，regular 渲染器会�
 
 瞬态状态重放仍会产生 Rex 状态事件：这是恢复被 prompt 清除的 `working/blocked/idle` 所需的行为，不承诺整个事件流完全不变。持久的 `done/error` 不应因重绘产生任何新状态事件。生命周期规则见 [OSC 7501 States](https://www.superlogical.com/rex/docs/build/program-status#states)。
 
-当前与本仓库 Activity Summary 的原生容器/透明 `source` 投影兼容。未知的第三方渲染树不能宣称已验证；渲染错误和冲突请先 `/rex-prompts off` 对比原生行为。
+未知的第三方渲染树不能宣称已验证；渲染错误和冲突请先 `/rex-prompts off` 对比原生行为。
 
 ## 验证
 
@@ -70,14 +70,14 @@ bun test
 
 测试使用 Bun 和本机 Pi peer 模块；`node_modules/@earendil-works/*` 仅链接宿主，不安装/打包第二份 Pi。宿主路径或版本不同时重新准备开发依赖；参见仓库开发指南。
 
-本机结果为 **36 项测试通过（5 个文件）**。安全测试显式初始化主题，不依赖集成测试的执行顺序。源码通过 TypeScript 7.0.2 strict 类型检查（`tsc --noEmit`，项目包含 `tsconfig.json`）。`npm run typecheck` 需要开发环境中已有 TypeScript CLI；不要为了测试安装第二份 Pi 宿主。
+安全测试显式初始化主题，不依赖集成测试的执行顺序。源码通过 TypeScript 7.0.2 strict 类型检查（`tsc --noEmit`，项目包含 `tsconfig.json`）。`npm run typecheck` 需要开发环境中已有 TypeScript CLI；不要为了测试安装第二份 Pi 宿主。
 
 自动化覆盖：
 
 - 原生过滤的负对照、仅用户消息增强、状态精确重放、BEL/ST 标记的所有拆分位置及大写入边界。
 - 新/历史消息、流式正文、工具结果、中文/emoji、缩放、reload/resume。
 - `working/blocked/idle` 精确重放，`done/error` 三条用户消息重复重绘不补发任何状态；不支持/clear 状态不伪造；真实 InteractiveMode 的工作和对话框状态。
-- 与 Activity Summary 共存、overlay 可见布局、命令开关、渲染器切换、异常清理、冻结节点、实际接口不兼容拒绝和重复挂载保护。
+- overlay 可见布局、命令开关、渲染器切换、异常清理、冻结节点、实际接口不兼容拒绝和重复挂载保护。
 - `compatibility.test.ts` 在隔离进程中仅替换宿主版本字符串（1.4.0 / 1.5.0 / 1.5.1 / 1.6.0 / 2.0.0 / 99.0.0），保留真实当前宿主的类和接口，验证不再按版本号阻止启用、标记输出和卸载；实际渲染器不兼容时仍回退。另检查所有 workspace 的 Pi peers 无版本限制。这不等于实测了这些版本各自的实现。
 - 其他终端继承 `REX_BLOCK`、fullscreen 和紧急禁用的负对照。
 

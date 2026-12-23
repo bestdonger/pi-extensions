@@ -26,6 +26,7 @@ export interface Host {
   terminal: Terminal;
   render(width: number): readonly string[];
   doRender(): void;
+  prepareFrame?(width: number, height: number): unknown;
   requestRender(force?: boolean): void;
   [OWNER]?: Bridge;
 }
@@ -92,8 +93,16 @@ export function mount(host: Host, formatStatus: FormatStatus,
   // The real CLI is bundled/minified. Match the verified filter structurally,
   // allowing its bundled variable suffix, rather than relying on source paths.
   const rendererSource = Function.prototype.toString.call(host.doRender);
-  if (!/this\.render\(width\)\.map\(/.test(rendererSource) ||
-      !/\.replace\(OSC133_ZONE_PREFIX\d*,\s*""\)/.test(rendererSource)) {
+  const inlineFilter = /this\.render\(width\)\.map\(/.test(rendererSource) &&
+    /\.replace\(OSC133_ZONE_PREFIX\d*,\s*""\)/.test(rendererSource);
+  // Pi 1.10 filters uncached rows in prepareFrame before compositing overlays.
+  const frameSource = typeof host.prepareFrame === 'function' &&
+    /this\.prepareFrame\(width,\s*height\)/.test(rendererSource)
+    ? Function.prototype.toString.call(host.prepareFrame) : '';
+  const frameFilter = /rawLines\s*=\s*this\.render\(width\)/.test(frameSource) &&
+    /raw\s*=\s*rawLines\[i\]/.test(frameSource) &&
+    /raw\.replace\(OSC133_ZONE_PREFIX\d*,\s*""\)/.test(frameSource);
+  if (!inlineFilter && !frameFilter) {
     throw new Error('普通模式渲染器已变化，需重新验证标记过滤行为');
   }
   if (formatStatus({ state: 'working', app: 'pi' }) !== '\x1b]7501;state=working:app=pi\x1b\\') {
@@ -158,7 +167,7 @@ export function mount(host: Host, formatStatus: FormatStatus,
         return;
       }
       if (Array.isArray(node.children)) for (const child of node.children) visit(child);
-      // Transparent projection components (including Activity Summary) retain
+      // Transparent projection components retain
       // their native container as source. Do not walk arbitrary application data.
       if (node.source && typeof node.source.render === 'function') visit(node.source);
     };

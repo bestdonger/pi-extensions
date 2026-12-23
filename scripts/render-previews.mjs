@@ -11,8 +11,7 @@ const host = process.env.PI_PACKAGE_ROOT ?? join(execFileSync('npm', ['root', '-
 const { loadExtensions } = await import(`${host}/dist/core/extensions/loader.js`);
 const { KeybindingsManager } = await import(`${host}/dist/core/keybindings.js`);
 const { initTheme, getThemeByName } = await import(`${host}/dist/modes/interactive/theme/theme.js`);
-const { Container, TuiMainScreen, visibleWidth, stripTerminalSequences } = await import(`${host}/node_modules/@earendil-works/pi-tui/dist/index.js`);
-const { AssistantMessageComponent, ToolExecutionComponent } = await import(`${host}/dist/index.js`);
+const { visibleWidth, stripTerminalSequences } = await import('@earendil-works/pi-tui');
 initTheme('dark', false);
 const theme = getThemeByName('dark');
 const width = 100;
@@ -111,36 +110,3 @@ try {
   if (!component) throw new Error('Questionnaire did not render');
   svg('ask-user-question', 'Ask User Question · options + preview', component.render(width));
 } finally { controller.abort(); await task; }
-
-// Activity: use real native message/tool components and the actual projection.
-const activityRoot = process.env.ACTIVITY_PACKAGE_ROOT ?? join(root, 'packages/activity-summary');
-const { ActivityState } = await import(join(activityRoot, 'src/state.ts'));
-const { mount } = await import(join(activityRoot, 'src/bridge.ts'));
-class Terminal {
-  columns = width; rows = 50;
-  start() {} stop() {} write() {} hideCursor() {} showCursor() {}
-  moveBy() {} clearLine() {} clearFromCursor() {} clearScreen() {} setTitle() {}
-}
-class QuietTui extends TuiMainScreen { requestRender() {} }
-const tui = new QuietTui(new Terminal());
-const document = new Container(), source = new Container(), state = new ActivityState();
-document.addChild(new Container()); document.addChild(new Container()); document.addChild(source); tui.addChild(document);
-let expanded = false;
-const release = mount(tui, () => state, text => theme.fg('dim', text), () => { throw new Error('Projection unavailable'); }, () => theme, () => expanded);
-if (!release) throw new Error('Unsupported Pi host');
-try {
-  const message = { role: 'assistant', content: [
-    { type: 'thinking', thinking: '**Check configuration**\n\nInspect the defaults and validate the configuration schema.' },
-    { type: 'toolCall', id: 'demo-check', name: 'bash', arguments: { command: 'npm run check:config' } },
-  ], stopReason: 'toolUse', timestamp: 1000 };
-  state.start(message); state.bind('demo-assistant');
-  source.addChild(new AssistantMessageComponent(message, true));
-  const toolNode = new ToolExecutionComponent('bash', 'demo-check', { command: 'npm run check:config' }, { outputPad: 2, showImages: false }, undefined, tui, '/demo');
-  toolNode.updateResult({ content: [{ type: 'text', text: 'Schema is valid.\nDefaults are consistent.' }], isError: false });
-  state.tool('demo-check', 'bash', undefined, 'ok'); source.addChild(toolNode);
-  const answer = { role: 'assistant', content: [{ type: 'text', text: 'Configuration looks good. Ready for the next step.' }], stopReason: 'stop', timestamp: 1001 };
-  state.start(answer); source.addChild(new AssistantMessageComponent(answer)); state.settle(false);
-  svg('activity-collapsed', 'Activity Summary · collapsed', document.render(width));
-  expanded = true; toolNode.setExpanded(true);
-  svg('activity-expanded', 'Activity Summary · expanded with Ctrl+O', document.render(width));
-} finally { release(); }

@@ -7,7 +7,6 @@ import { createAgentSessionFromServices, createAgentSessionRuntime, DefaultResou
   InteractiveMode, ModelRuntime, SessionManager, SettingsManager } from '@earendil-works/pi-coding-agent';
 import { ProcessTerminal, formatProgramStatus, stripTerminalSequences } from '@earendil-works/pi-tui';
 import extension from '../src/index.ts';
-import activity from '../../activity-summary/src/index.ts';
 const A = '\x1b]133;A\x07';
 class Terminal extends ProcessTerminal {
   input?: (data: string) => void;
@@ -25,8 +24,8 @@ class Terminal extends ProcessTerminal {
     if (data.includes('\x1b[c')) queueMicrotask(() => this.input?.('\x1b[?1;2c'));
   }
 }
-async function scenario({ enabled = true, mode = 'regular', withActivity = false, rex = true, terminalProgram = 'rex', disabled = false }:
-  { enabled?: boolean; mode?: 'regular' | 'fullscreen'; withActivity?: boolean; rex?: boolean; terminalProgram?: string; disabled?: boolean } = {}) {
+async function scenario({ enabled = true, mode = 'regular', rex = true, terminalProgram = 'rex', disabled = false }:
+  { enabled?: boolean; mode?: 'regular' | 'fullscreen'; rex?: boolean; terminalProgram?: string; disabled?: boolean } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'pi-rex-prompts-test-'));
   const envKeys = ['TERM_PROGRAM', 'REX_SESSION', 'REX_BLOCK', 'TMUX', 'STY', 'PI_REX_PROMPTS'];
   const saved = Object.fromEntries(envKeys.map(k => [k, process.env[k]]));
@@ -85,7 +84,7 @@ async function scenario({ enabled = true, mode = 'regular', withActivity = false
   };
   const resourceLoader = new DefaultResourceLoader({ cwd: root, agentDir: root, settingsManager,
     noExtensions: true, noSkills: true, noThemes: true, noContextFiles: true, noPromptTemplates: true,
-    extensionFactories: [...(withActivity ? [activity] : []), ...(enabled ? [extension] : []), capture] });
+    extensionFactories: [...(enabled ? [extension] : []), capture] });
   await resourceLoader.reload();
   const services = { cwd: root, agentDir: root, modelRuntime, settingsManager, resourceLoader, diagnostics: [] };
   const start = async () => {
@@ -114,8 +113,8 @@ async function scenario({ enabled = true, mode = 'regular', withActivity = false
   };
 }
 
-for (const withActivity of [false, true]) test(`real InteractiveMode: old/new prompts, streaming, tools, status, resize, reload/resume (activity=${withActivity})`, async () => {
-  const s = await scenario({ withActivity });
+test('real InteractiveMode: old/new prompts, streaming, tools, status, resize, reload/resume', async () => {
+  const s = await scenario({});
   try {
     const pending = s.prompt('FIRST_USER_FIXTURE');
     await Bun.sleep(45); s.flush();
@@ -124,7 +123,7 @@ for (const withActivity of [false, true]) test(`real InteractiveMode: old/new pr
     await pending; s.flush();
     expect(s.status().state).toBe('done');
     expect(s.text()).toContain('FIRST_USER_FIXTURE'); expect(s.text()).toContain('Streaming body 2');
-    if (!withActivity) expect(s.text()).toContain('TOOL_RESULT_FIXTURE');
+    expect(s.text()).toContain('TOOL_RESULT_FIXTURE');
     s.clear(); await s.prompt('SECOND_USER_FIXTURE'); s.flush();
     expect(s.output()).toContain(A); expect(s.text()).toContain('SECOND_USER_FIXTURE');
     const messagesBefore = JSON.stringify(s.manager.getBranch().filter(e => e.type === 'message'));

@@ -145,6 +145,10 @@ test('unsupported modes, renderer ABI changes and immutable hosts refuse install
   Object.defineProperty(f.host, 'render', { value: f.host.render, configurable: false, writable: false });
   expect(() => mount(f.host, formatProgramStatus, () => {})).toThrow();
   expect(f.terminal.write).toBe(original);
+  const frame = fixture();
+  frame.host.doRender = function (width = 80, height = 20) { this.prepareFrame!(width, height); };
+  frame.host.prepareFrame = () => []; // Delegation alone does not prove marker filtering.
+  expect(() => mount(frame.host, formatProgramStatus, () => {})).toThrow('渲染器已变化');
   const g = fixture(); g.host.doRender = () => {};
   expect(() => mount(g.host, formatProgramStatus, () => {})).toThrow('渲染器已变化');
 });
